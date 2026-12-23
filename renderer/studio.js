@@ -531,3 +531,4 @@ function downloadBlob(name, blob) {
 }
 
 show('consent');
+console.log('[stature] ui ready'); // smoke-test marker (headless probes grep for this)
