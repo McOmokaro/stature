@@ -18,12 +18,23 @@ function sha256(path) {
 
 let failed = false;
 
-// 1. verify the pinned model
+// 1. verify the pinned model — download it if missing (pinned URL + sha256)
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const modelPath = join(ROOT, "assets", EXPECTED.file);
 if (!existsSync(modelPath)) {
-  console.error(`[vendor] MISSING ${modelPath} — download from the URL in assets/README.md`);
-  failed = true;
-} else {
+  console.log(`[vendor] model missing — downloading from the pinned URL...`);
+  try {
+    const res = await fetch(MODEL_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(modelPath, buf);
+  } catch (err) {
+    console.error(`[vendor] download failed: ${err.message} — fetch it manually (URL in assets/README.md)`);
+    failed = true;
+  }
+}
+if (existsSync(modelPath)) {
   const got = sha256(modelPath);
   const size = statSync(modelPath).size;
   if (got !== EXPECTED.sha256 || size !== EXPECTED.bytes) {
