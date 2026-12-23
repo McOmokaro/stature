@@ -93,6 +93,43 @@
     <video id="preview" autoplay muted playsinline style="display:none"></video>
   </section>
 
+  <!-- 4. CAPTURE (guided two shots) -->
+  <section id="screen-capture" class="screen">
+    <div class="row" style="justify-content: space-between">
+      <h1><span id="cap-title">Front view</span> <span class="badge sim" id="cap-mode">SIM</span></h1>
+      <div class="row">
+        <span id="cap-corners" class="hint">Sheet corners: 0/4</span>
+      </div>
+    </div>
+    <p class="sub" id="cap-instr">Stand straight, feet visible, A4 sheet in frame.</p>
+    <canvas id="cap-canvas" width="960" height="540" style="cursor: crosshair"></canvas>
+    <p class="hint" id="cap-status"></p>
+    <div class="row" style="margin-top: 12px">
+      <button id="btn-snap">Snap frame</button>
+      <button id="btn-load-photo" class="ghost">Load a photo</button>
+      <input type="file" id="file-pick" accept="image/*" style="display:none">
+      <button id="btn-accept" class="ghost" disabled>Accept shot</button>
+      <button id="btn-retake" class="ghost">Retake</button>
+    </div>
+  </section>
+
+  <!-- 5. BODY CARD -->
+  <section id="screen-card" class="screen">
+    <h1>Body card <span class="badge sim" id="card-mode">SIM</span></h1>
+    <p class="sub">One camera session. Every number is a range with a confidence chip — never fake precision.</p>
+    <div class="panel">
+      <table id="card-rows" style="width:100%"><tbody></tbody></table>
+      <p class="hint" id="card-vitals" style="margin-top: 10px"></p>
+    </div>
+    <div class="row">
+      <button id="btn-share">Share card</button>
+      <button id="btn-play" class="ghost">Play your session →</button>
+      <button id="btn-rescan" class="ghost">Rescan</button>
+    </div>
+    <p class="disclaimer">Stature is not a medical device — measurements are estimates for creative/reference
+    use (ranges and confidence are honest, not diagnostic).</p>
+  </section>
+
   <script src="../dist/renderer.bundle.js"></script>
 </body>
 </html>

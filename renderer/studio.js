@@ -6,6 +6,7 @@
 const signals = require('../src/core/signals.js');
 const { Timeline, exportArtifact } = require('../src/core/engine.js');
 const { encodeWav, renderTimelineToSamples } = require('../src/core/wav.js');
+const { CaptureFlow, buildCardRows, renderCardSVG, cardShareText } = require('./capture.js');
 
 // --- simulator (same metric shape as decodeMetrics output) ---
 const { SimSource } = require('./sim.js');
@@ -20,6 +21,7 @@ try { ({ decodeMetrics } = require('@smartspectra/node-sdk/messages')); } catch 
 const $ = (id) => document.getElementById(id);
 const els = {
   consent: $('screen-consent'), cal: $('screen-cal'), studio: $('screen-studio'),
+  capture: $('screen-capture'), card: $('screen-card'),
   c1: $('c1'), c2: $('c2'), c3: $('c3'),
   btnLive: $('btn-live'), btnSim: $('btn-sim'), consentHint: $('consent-hint'),
   calBar: $('cal-bar'), calHint: $('cal-hint'), btnCalDone: $('btn-cal-done'),
@@ -28,6 +30,13 @@ const els = {
   canvas: $('trace'), preview: $('preview'),
   rBr: $('r-br'), rBpm: $('r-bpm'), rTrem: $('r-trem'), rTempo: $('r-tempo'), rNote: $('r-note'),
   btnRecord: $('btn-record'), btnExport: $('btn-export'), btnResetTake: $('btn-reset-take'),
+  // capture + card
+  capTitle: $('cap-title'), capMode: $('cap-mode'), capInstr: $('cap-instr'),
+  capCanvas: $('cap-canvas'), capStatus: $('cap-status'), capCorners: $('cap-corners'),
+  btnSnap: $('btn-snap'), btnLoadPhoto: $('btn-load-photo'), filePick: $('file-pick'),
+  btnAccept: $('btn-accept'), btnRetake: $('btn-retake'),
+  cardMode: $('card-mode'), cardRows: $('card-rows').querySelector('tbody'), cardVitals: $('card-vitals'),
+  btnShare: $('btn-share'), btnPlay: $('btn-play'), btnRescan: $('btn-rescan'),
 };
 const ctx2d = els.canvas.getContext('2d');
 
@@ -61,13 +70,15 @@ const S = {
 
 // ---------- screens ----------
 function show(name) {
-  for (const s of ['consent', 'cal', 'studio']) els[s].classList.toggle('active', s === name);
+  for (const s of ['consent', 'cal', 'capture', 'card', 'studio']) els[s].classList.toggle('active', s === name);
 }
 function setBadge(mode) {
   const cls = mode === 'live' ? 'badge live' : 'badge sim';
   const txt = mode === 'live' ? 'LIVE' : 'SIM';
   els.badge.className = cls; els.badge.textContent = txt;
   els.badge2.className = cls; els.badge2.textContent = txt;
+  if (els.capMode) { els.capMode.className = cls; els.capMode.textContent = txt; }
+  if (els.cardMode) { els.cardMode.className = cls; els.cardMode.textContent = txt; }
 }
 
 // ---------- consent ----------
@@ -226,7 +237,92 @@ function tickCalibration() {
   els.btnCalDone.disabled = false;
 }
 
-els.btnCalDone.addEventListener('click', () => { enterStudio(); });
+els.btnCalDone.addEventListener('click', () => { show('capture'); capture.startShot('front'); });
+
+// ---------- capture + body card ----------
+let capture = null;
+let cardState = null;
+
+function latestVitalsText() {
+  const lastPulse = S.pulse.length ? S.pulse[S.pulse.length - 1].v : null;
+  const rate = S.smoothRate ? S.smoothRate.toFixed(1) : null;
+  const parts = [];
+  if (rate) parts.push(`breathing ≈ ${rate} br/min`);
+  if (lastPulse != null) parts.push(`pulse ≈ ${lastPulse.toFixed(0)} bpm`);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+function showCard(shots) {
+  const vitalsText = latestVitalsText();
+  const rows = buildCardRows(shots);
+  cardState = { rows, vitalsText, shots };
+  els.cardRows.textContent = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    td1.textContent = r.label;
+    td1.style.color = 'var(--dim)'; td1.style.padding = '8px 10px';
+    tr.appendChild(td1);
+    const td2 = document.createElement('td');
+    const td3 = document.createElement('td');
+    if (r.gated) {
+      td2.colSpan = 2;
+      td2.textContent = `pending — ${r.gated.reason}`;
+      td2.style.color = 'var(--gold)';
+    } else {
+      const b = document.createElement('b');
+      b.textContent = `${(r.mm / 10).toFixed(1)} cm `;
+      td2.appendChild(b);
+      const rng = document.createElement('span');
+      rng.textContent = `(${(r.low / 10).toFixed(1)}–${(r.high / 10).toFixed(1)})`;
+      rng.style.color = 'var(--dim)';
+      td2.appendChild(rng);
+      td3.textContent = `${r.confidence} · ${r.basis || ''}`;
+      td3.style.color = r.confidence === 'high' ? 'var(--ok)' : r.confidence === 'medium' ? 'var(--acc)' : 'var(--gold)';
+      td3.style.fontSize = '12px';
+    }
+    td2.style.padding = '8px 10px'; td3.style.padding = '8px 10px';
+    tr.appendChild(td2); tr.appendChild(td3);
+    els.cardRows.appendChild(tr);
+  }
+  els.cardVitals.textContent = vitalsText ? `Same session — ${vitalsText}` : 'No live vitals captured yet.';
+  show('card');
+}
+
+els.btnShare.addEventListener('click', async () => {
+  if (!cardState) return;
+  const text = cardShareText(cardState.rows, cardState.vitalsText);
+  try {
+    await navigator.clipboard.writeText(text);
+    els.cardVitals.textContent = 'Card copied to clipboard. ' + (cardState.vitalsText ? `Same session — ${cardState.vitalsText}` : '');
+  } catch (e) { /* clipboard blocked: downloads still carry the card */ }
+  const svg = renderCardSVG(cardState.rows, cardState.vitalsText, { when: '' });
+  downloadBlob('stature-card.svg', new Blob([svg], { type: 'image/svg+xml' }));
+  downloadBlob('stature-card.json', new Blob([JSON.stringify({
+    card: cardState.rows.map((r) => (r.gated ? { key: r.key, label: r.label, gated: r.gated } : r)),
+    vitals: cardState.vitalsText,
+  }, null, 2)], { type: 'application/json' }));
+});
+
+els.btnPlay.addEventListener('click', () => { enterStudio(); });
+els.btnRescan.addEventListener('click', () => {
+  capture.shots = { front: null, side: null };
+  show('capture');
+  capture.startShot('front');
+});
+
+// One capture controller for the session (created after all els exist).
+capture = new CaptureFlow(
+  { canvas: els.capCanvas, title: els.capTitle, instr: els.capInstr, status: els.capStatus,
+    corners: els.capCorners, btnSnap: els.btnSnap, btnLoadPhoto: els.btnLoadPhoto,
+    filePick: els.filePick, btnAccept: els.btnAccept, btnRetake: els.btnRetake },
+  {
+    isLive: () => S.mode === 'live',
+    getVideo: () => els.preview,
+    onShotsReady: (shots) => showCard(shots),
+    log: () => {},
+  },
+);
 
 // ---------- audio ----------
 function ensureAudio() {

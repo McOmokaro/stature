@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
+<title>Stature — Capture + BodyCard</title>
+<link rel="stylesheet" href="stature.css">
+</head>
+<body data-screen="capture" data-variant="basic">
+
+  <!-- ============================================================
+       1. CAPTURE
+       ============================================================ -->
+  <section id="screen-capture" class="screen" aria-label="Capture">
+    <header class="cap-top">
+      <div class="brandmark light"><i></i>Stature</div>
+      <div class="cap-progress" aria-label="Capture steps">
+        <span class="step-pill on" id="pill-front">1 · Front</span>
+        <span class="step-pill" id="pill-side">2 · Side</span>
+      </div>
+      <div class="cap-right">
+        <span class="privacy-pill">On-device · frames never leave this machine</span>
+        <span class="badge live" id="cap-mode">LIVE</span>
+      </div>
+    </header>
+
+    <div class="cap-body">
+      <div class="cap-stage">
+        <video id="cam" class="cam-feed" autoplay muted playsinline></video>
+        <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <svg class="figure" viewBox="0 0 172 370" fill="none" aria-hidden="true">
+          <circle cx="86" cy="34" r="24" stroke="#C6F24E" stroke-width="2" stroke-dasharray="4 5" opacity=".95"/>
+          <path d="M58 68 C58 62 66 58 86 58 C106 58 114 62 114 68 L120 104 C122 116 118 128 110 132 L104 132 L102 178 L110 182 L108 224 L104 224 L102 196 L96 196 L94 244 L96 300 L94 346 L74 346 L74 300 L78 244 L76 196 L71 196 L69 224 L62 224 L60 182 L68 178 L66 132 L60 132 C52 128 48 116 50 104 Z"
+                stroke="#C6F24E" stroke-width="2" stroke-dasharray="4 5" opacity=".9"/>
+          <path d="M66 96 H106" stroke="#C6F24E" stroke-width="1" opacity=".5"/>
+          <path d="M66 178 H106" stroke="#C6F24E" stroke-width="1" opacity=".5"/>
+          <path d="M86 34 V346" stroke="#C6F24E" stroke-width="1" stroke-dasharray="2 7" opacity=".45"/>
+        </svg>
+        <div class="floorline" aria-hidden="true"></div>
+        <div class="meas-line" aria-hidden="true"></div>
+        <div class="meas-tag" aria-hidden="true">HEIGHT · AUTO</div>
+        <div class="a4" aria-hidden="true">A4</div>
+        <div class="a4-cap" aria-hidden="true">flat on the floor between your feet</div>
+        <div class="countdown" id="countdown" hidden>3</div>
+      </div>
+
+      <aside class="cap-panel">
+        <div class="eyebrow">Step <span id="cap-stepno">1</span> of 2 — <span id="cap-sidename">Front</span></div>
+        <h1 id="cap-title">Stand 2 m back.<br>Arms slightly out.</h1>
+        <p class="lead" id="cap-lead">Feet together, full body in frame. Put an A4 sheet flat on the floor between your feet so we can scale the photo.</p>
+        <ul class="cap-checks">
+          <li>Head to feet visible, nothing cropped</li>
+          <li>Plain wall, front light, no backlight</li>
+          <li>Hold still for 3 seconds</li>
+        </ul>
+        <button class="btn-primary" id="btn-capture">Capture front</button>
+        <button class="btn-ghost" id="btn-sample" hidden>Use a sample frame (simulator)</button>
+        <p class="cap-fine">Pose landmarks are measured on this machine. Frames are not stored or uploaded.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. BODYCARD
+       ============================================================ -->
+  <section id="screen-card" class="screen" aria-label="BodyCard">
+    <header class="card-top">
+      <div class="brandmark"><i></i>Stature</div>
+      <div class="card-meta">
+        <div class="eyebrow">Scan 03 · 23 Dec</div>
+        <h1>BodyCard</h1>
+      </div>
+      <div class="card-actions">
+        <span class="badge live" id="card-mode">LIVE</span>
+        <button class="pill-btn" id="btn-newscan">New scan</button>
+        <button class="icon-btn" id="btn-share-icon" aria-label="Share">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="card-body">
+      <div class="bento">
+
+        <!-- HEIGHT -->
+        <div class="tile t-height">
+          <div class="row">
+            <span class="lab">Height</span>
+            <span class="chip hi">High confidence</span>
+          </div>
+          <div class="height-num"><b data-field="height">176.4</b><span>cm</span><em data-field="height-pm">± 1.2</em></div>
+          <svg class="ruler" viewBox="0 0 520 44" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="24" y1="14" x2="496" y2="14" stroke="#101110" stroke-opacity=".16" stroke-width="1"/>
+            <g stroke="#101110" stroke-width="1" opacity=".3">
+              <line x1="24" y1="14" x2="24" y2="31" stroke-width="1.6"/>
+              <line x1="53.5" y1="14" x2="53.5" y2="21"/><line x1="83" y1="14" x2="83" y2="21"/><line x1="112.5" y1="14" x2="112.5" y2="21"/>
+              <line x1="142" y1="14" x2="142" y2="31" stroke-width="1.6"/>
+              <line x1="171.5" y1="14" x2="171.5" y2="21"/><line x1="201" y1="14" x2="201" y2="21"/><line x1="230.5" y1="14" x2="230.5" y2="21"/>
+              <line x1="260" y1="14" x2="260" y2="31" stroke-width="1.6"/>
+              <line x1="289.5" y1="14" x2="289.5" y2="21"/><line x1="319" y1="14" x2="319" y2="21"/><line x1="348.5" y1="14" x2="348.5" y2="21"/>
+              <line x1="378" y1="14" x2="378" y2="31" stroke-width="1.6"/>
+              <line x1="407.5" y1="14" x2="407.5" y2="21"/><line x1="437" y1="14" x2="437" y2="21"/><line x1="466.5" y1="14" x2="466.5" y2="21"/>
+              <line x1="496" y1="14" x2="496" y2="31" stroke-width="1.6"/>
+            </g>
+            <g font-size="10" fill="#6E6E68" font-family="inherit" font-weight="600" text-anchor="middle">
+              <text x="24" y="43">168</text><text x="142" y="43">172</text><text x="260" y="43">176</text><text x="378" y="43">180</text><text x="496" y="43">184</text>
+            </g>
+            <line x1="271.8" y1="0" x2="271.8" y2="30" stroke="#101110" stroke-width="1.8"/>
+            <circle cx="271.8" cy="4" r="3.4" fill="#101110"/>
+          </svg>
+        </div>
+
+        <!-- FIT VARIANT: CHEST + WAIST -->
+        <div class="tile t-chest fit-only">
+          <div class="row"><span class="lab">Chest</span><span class="chip hi sm">High</span></div>
+          <div class="val"><span data-field="chest">96</span> <small>cm</small><i data-field="chest-pm">± 3</i></div>
+          <div class="sub">Ellipse from front width + side depth.</div>
+        </div>
+        <div class="tile t-waist fit-only">
+          <div class="row"><span class="lab">Waist</span><span class="chip hi sm">High</span></div>
+          <div class="val"><span data-field="waist">82</span> <small>cm</small><i data-field="waist-pm">± 3</i></div>
+          <div class="sub">Narrowest point, front + side views.</div>
+        </div>
+
+        <!-- SPAN TILES -->
+        <div class="tile t-shoulder">
+          <div class="row"><span class="lab">Shoulder width</span><span class="chip hi sm">High</span></div>
+          <div class="val"><span data-field="shoulder">45.2</span> <small>cm</small><i data-field="shoulder-pm">± 1.5</i></div>
+          <div class="sub">Landmark to landmark, front view.</div>
+        </div>
+        <div class="tile t-inseam">
+          <div class="row"><span class="lab">Inseam</span><span class="chip mid sm">Check</span></div>
+          <div class="val"><span data-field="inseam">81</span> <small>cm</small><i data-field="inseam-pm">± 2.4</i></div>
+          <div class="sub">Hip to ankle, side view.</div>
+        </div>
+        <div class="tile t-arm">
+          <div class="row"><span class="lab">Arm length</span><span class="chip hi sm">High</span></div>
+          <div class="val"><span data-field="arm">62</span> <small>cm</small><i data-field="arm-pm">± 2</i></div>
+          <div class="sub">Shoulder to wrist, front view.</div>
+        </div>
+        <div class="tile t-weight">
+          <div class="row"><span class="lab">Weight</span><span class="chip hi sm" id="weight-chip">Self-reported</span></div>
+          <div class="val"><span data-field="weight">74</span> <small>kg</small></div>
+          <div class="sub" id="weight-sub">You typed it once — the camera never estimates weight in this build.</div>
+        </div>
+
+        <!-- BASIC VARIANT: METHOD TILE -->
+        <div class="tile t-method basic-only">
+          <div class="row"><span class="lab">How this was measured</span></div>
+          <ul class="mlist">
+            <li><b>2 shots</b><span>front, then side — 2 m back, full body</span></li>
+            <li><b>A4 sheet</b><span>in frame, sets the scale in centimetres</span></li>
+            <li><b>Pose landmarks</b><span>measured on this machine, not uploaded</span></li>
+          </ul>
+          <div class="legend">
+            <span class="chip hi sm">High</span><span>reference + good pose</span>
+            <span class="sep"></span>
+            <span class="chip mid sm">Check</span><span>verify with a tape</span>
+          </div>
+        </div>
+
+        <!-- VITALS -->
+        <div class="tile t-vitals">
+          <div class="vleft">
+            <div class="vtop">
+              <span class="lab">One session · live vitals</span>
+              <span class="vchip">SmartSpectra</span>
+            </div>
+            <div class="vnums">
+              <div class="vnum"><b><span data-field="pulse">72</span><small>bpm</small></b><span>Pulse</span></div>
+              <div class="vnum"><b><span data-field="breathing">14</span><small>/min</small></b><span>Breathing</span></div>
+            </div>
+          </div>
+          <div class="vwave" aria-hidden="true">
+            <svg viewBox="0 0 430 64" fill="none" preserveAspectRatio="none">
+              <path d="M0 32 H52 l10 -15 l8 30 l10 -42 l10 56 l8 -34 l12 15 l15 -8 l9 9 H210 l10 -16 l8 31 l10 -43 l10 57 l8 -35 l12 15 l15 -8 l9 9 H430"
+                    stroke="#C6F24E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="vcap">60 s · live trace</span>
+          </div>
+        </div>
+
+      </div><!-- /bento -->
+
+      <div class="cta-bar">
+        <div class="cta-copy">
+          <div class="eyebrow">Ready to share</div>
+          <p><b>A4 reference · front + side · on-device.</b> Every number is a range.</p>
+        </div>
+        <div class="cta-actions">
+          <button class="btn-share" id="btn-share">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+            <span class="cta-label">Share BodyCard</span>
+          </button>
+          <button class="btn-sec" id="btn-pdf">Save PDF</button>
+          <button class="btn-quiet" id="btn-json">Copy JSON</button>
+        </div>
+      </div>
+      <p class="footnote">
+        <span id="footnote">Basic fit reference only. Not a medical device.</span>
+        <span>Scan 03 · 23 Dec · 12:41</span>
+      </p>
+    </div>
+  </section>
+
+  <script src="stature.js"></script>
+</body>
+</html>

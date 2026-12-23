@@ -16,13 +16,13 @@ Built for the DEV Presage SmartSpectra challenge (December 2026).
 |---|---|
 | SmartSpectra SDK wiring (main + renderer; live + clearly-labeled Simulator) | ✅ |
 | Consent gate + on-device processing disclosure, SDK telemetry switched off | ✅ |
-| Core signal math (pure, unit-tested offline) | ✅ 8/8 |
-| Guided capture screen (front/side, A4 reference) | 🚧 in build — target Dec 25 |
-| BodyCard result screen (measurements + vitals, share/export) | 🚧 in build — target Dec 25 |
+| Core signal math (pure, unit-tested offline) | ✅ 22/22 |
+| Guided capture screen (front/side, A4 reference, pose landmarks, manual corners) | ✅ |
+| BodyCard result screen (measurements + vitals, share/export) | ✅ |
 | Demo video + submission post | 🚧 target Dec 26 |
 
-The current UI boots the Breathwave Studio prototype screens (the chassis this build grew from);
-the Capture + BodyCard flow replaces them in the in-build items above.
+The app flow: consent → vitals calibration → guided two-shot capture → BodyCard (share/export).
+The Breathwave Studio chassis it grew from stays reachable from the card ("Play your session").
 
 ## Quick start
 
