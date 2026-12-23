@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:" />
+  <title>Breathwave Studio</title>
+  <style>
+    :root { --bg:#0b0f19; --panel:#131a2a; --ink:#e8ecf7; --dim:#7a8095; --acc:#7dd3fc; --gold:#fbbf24; --err:#f87171; }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+    .screen { display: none; max-width: 980px; margin: 0 auto; padding: 28px; }
+    .screen.active { display: block; }
+    h1 { font-size: 26px; margin-bottom: 4px; } h2 { font-size: 19px; margin: 18px 0 8px; }
+    .sub { color: var(--dim); margin-bottom: 18px; }
+    .panel { background: var(--panel); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    label.check { display: block; margin: 10px 0; cursor: pointer; }
+    button { background: var(--acc); color: #06222f; font-weight: 700; border: 0; border-radius: 8px;
+             padding: 11px 20px; font-size: 15px; cursor: pointer; margin: 4px 8px 4px 0; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    button.ghost { background: #26304a; color: var(--ink); }
+    button.danger { background: var(--err); color: #2f0606; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.live { background: #123f2a; color: #4ade80; }
+    .badge.sim { background: #3f2f12; color: var(--gold); }
+    .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .readout { background: var(--panel); border-radius: 10px; padding: 10px 14px; min-width: 110px; }
+    .readout .v { font-size: 22px; font-weight: 700; color: var(--acc); }
+    .readout .k { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+    canvas { width: 100%; height: 180px; background: #0e1422; border-radius: 10px; display: block; }
+    .hint { color: var(--dim); font-size: 13px; min-height: 20px; }
+    .hint.err { color: var(--err); }
+    .disclaimer { color: var(--dim); font-size: 12px; margin-top: 16px; }
+    .progress { height: 8px; background: #222c44; border-radius: 99px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--acc); width: 0%; transition: width .2s; }
+  </style>
+</head>
+<body>
+  <!-- 1. CONSENT -->
+  <section id="screen-consent" class="screen active">
+    <h1>Breathwave Studio</h1>
+    <p class="sub">Play music with your breathing — exhale is the note, pulse is the tremolo, a blink is the accent.</p>
+    <div class="panel">
+      <h2>Before the camera starts</h2>
+      <label class="check"><input type="checkbox" id="c1"> <b>What is measured:</b> live breathing (chest trace + rate), pulse rate, and blink events from your camera, via the SmartSpectra SDK, on this device only.</label>
+      <label class="check"><input type="checkbox" id="c2"> <b>What never happens:</b> no video or frames are stored, uploaded, or shared; nothing is recorded except the music timeline you choose to export; SDK telemetry is disabled.</label>
+      <label class="check"><input type="checkbox" id="c3"> <b>What this is:</b> a musical instrument. It is <b>not a medical device</b> and makes no health claims. You can stop the camera at any moment.</label>
+    </div>
+    <div class="row">
+      <button id="btn-live" disabled>Start Camera (live signals)</button>
+      <button id="btn-sim" class="ghost">Use Simulator (no camera, no key)</button>
+    </div>
+    <p class="hint" id="consent-hint"></p>
+    <p class="disclaimer">Breathwave Studio is general-purpose creative software. SmartSpectra SDK metrics are offered
+    for general wellness and informational purposes only and have not been cleared by the FDA.</p>
+  </section>
+
+  <!-- 2. CALIBRATION -->
+  <section id="screen-cal" class="screen">
+    <h1>Calibration <span id="mode-badge" class="badge sim">SIM</span></h1>
+    <p class="sub">Sit comfortably, face the camera, and breathe normally for 15 seconds. This learns your personal breath range and resting pulse.</p>
+    <div class="panel">
+      <div class="progress"><div id="cal-bar"></div></div>
+      <p class="hint" id="cal-hint">Collecting…</p>
+    </div>
+    <button id="btn-cal-done" class="ghost" disabled>Continue to the Studio</button>
+  </section>
+
+  <!-- 3. STUDIO -->
+  <section id="screen-studio" class="screen">
+    <div class="row" style="justify-content: space-between">
+      <h1>Studio <span id="mode-badge2" class="badge sim">SIM</span></h1>
+      <div class="row">
+        <span id="spectra-status" class="hint">—</span>
+        <button id="btn-stop-cam" class="danger">Stop Camera</button>
+      </div>
+    </div>
+    <canvas id="trace" width="960" height="180"></canvas>
+    <p class="hint" id="spectra-hint"></p>
+    <div class="row" style="margin-top: 12px">
+      <div class="readout"><div class="v" id="r-br">—</div><div class="k">breath / min</div></div>
+      <div class="readout"><div class="v" id="r-bpm">—</div><div class="k">pulse</div></div>
+      <div class="readout"><div class="v" id="r-trem">—</div><div class="k">tremolo</div></div>
+      <div class="readout"><div class="v" id="r-tempo">—</div><div class="k">tempo</div></div>
+      <div class="readout"><div class="v" id="r-note">—</div><div class="k">note</div></div>
+    </div>
+    <div class="row" style="margin-top: 14px">
+      <button id="btn-record">Record take</button>
+      <button id="btn-export" class="ghost" disabled>Export take (.json + .svg)</button>
+      <button id="btn-reset-take" class="ghost">Clear</button>
+    </div>
+    <p class="hint">Simulator keys: hold <b>B</b> to breathe deeply, <b>P</b> to raise pulse, <b>K</b> to blink.</p>
+    <video id="preview" autoplay muted playsinline style="display:none"></video>
+  </section>
+
+  <script src="../dist/renderer.bundle.js"></script>
+</body>
+</html>
