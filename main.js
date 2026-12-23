@@ -8,6 +8,13 @@
 const path = require('path');
 const { app, BrowserWindow, session } = require('electron');
 
+// Load .env (SMARTSPECTRA_API_KEY etc.) from the project root when present.
+// Uses Node's built-in loader — no dotenv dependency. Absent file is fine:
+// the app simply falls back to the clearly-labeled Simulator mode.
+if (typeof process.loadEnvFile === 'function') {
+  try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (err) { /* no .env — fine */ }
+}
+
 let spectraMain = null;
 try {
   spectraMain = require('@smartspectra/node-sdk/main');

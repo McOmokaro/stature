@@ -101,6 +101,10 @@ function startWith(mode) {
       apiKey: ENV.key,
       requestedMetrics: requestedMetrics(),
       enableAccumulatedOutput: false,
+      // Aggregate SDK telemetry opt-out. The SDK default is ON; the consent
+      // copy and the privacy disclosure state it is switched off in this
+      // build — this line is what keeps those sentences true.
+      enableTelemetry: false,
     });
     S.sdk.on('processingStatus', (status) => {
       const names = Object.fromEntries(Object.entries(Spectra.ProcessingStatus).map(([k, v]) => [v, k.replace(/^k/, '')]));
