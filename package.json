@@ -5,7 +5,8 @@
   "main": "main.js",
   "scripts": {
     "build": "esbuild renderer/studio.js --bundle --outfile=dist/renderer.bundle.js",
-    "build:sim": "esbuild renderer/studio.js --bundle --external:@smartspectra/node-sdk --external:@smartspectra/node-sdk/renderer --external:@smartspectra/node-sdk/messages --outfile=dist/renderer.bundle.js",
+    "build:sim": "esbuild renderer/studio.js --bundle --external:@smartspectra/node-sdk --external:@smartspectra/node-sdk/renderer --external:@smartspectra/node-sdk/messages --external:@mediapipe/tasks-vision --outfile=dist/renderer.bundle.js",
+    "vendor": "node scripts/vendor-assets.mjs",
     "start": "npm run build && electron .",
     "start:sim": "npm run build:sim && electron .",
     "test": "node --test tests/*.test.mjs"
@@ -15,6 +16,7 @@
     "esbuild": "^0.24.0"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
     "@smartspectra/node-sdk": "^3.5.0"
   },
   "license": "MIT"
