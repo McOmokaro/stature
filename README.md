@@ -1,40 +1,52 @@
-# Breathwave Studio
+# Stature
 
-**Play music with your breathing.** Your exhale is a synth note whose envelope follows your real
-chest trace; your breathing rate sets the tempo; your pulse adds tremolo; a blink stamps a
-percussive accent. Record 8-bar takes, layer loops, duet against a recorded breath — then export
-the take (audio timeline + waveform image) as a keepable artifact.
+**One camera session → a body-measurement card + live pulse and breathing.**
 
-Built with the Presage SmartSpectra SDK (`@smartspectra/node-sdk`): breathing, pulse, and blink
-signals are measured live from your camera.
+Stature reads your body from two guided shots (front + side, A4 sheet in frame as the scale
+reference) and turns them into a measurement card — height, shoulder, arm, inseam, and — once it
+passes the accuracy gate — chest and waist. Every number is a range with a confidence chip,
+never fake precision. In the same session it reads your live pulse and breathing rate with the
+Presage SmartSpectra SDK. One primary action: share the card.
+
+Built for the DEV Presage SmartSpectra challenge (December 2026).
+
+## Status (Dec 23)
+
+| Component | State |
+|---|---|
+| SmartSpectra SDK wiring (main + renderer; live + clearly-labeled Simulator) | ✅ |
+| Consent gate + on-device processing disclosure, SDK telemetry switched off | ✅ |
+| Core signal math (pure, unit-tested offline) | ✅ 8/8 |
+| Guided capture screen (front/side, A4 reference) | 🚧 in build — target Dec 25 |
+| BodyCard result screen (measurements + vitals, share/export) | 🚧 in build — target Dec 25 |
+| Demo video + submission post | 🚧 target Dec 26 |
+
+The current UI boots the Breathwave Studio prototype screens (the chassis this build grew from);
+the Capture + BodyCard flow replaces them in the in-build items above.
 
 ## Quick start
 
 ```bash
 npm install
-npm test          # core logic, no camera, no key
+npm test          # core logic, no camera, no API key
 npm start         # launches the app
 ```
 
-- **With a SmartSpectra API key**: put it in `.env` (see `.env.example`), press Start Camera,
-  do the 15-second calibration, play.
-- **Without a key**: the app offers Simulator mode (clearly labeled SIMULATED) so anyone can try
-  the instrument — keyboard B simulates an exhale, P a pulse rise, K a blink.
-
-## Status
-
-| Component | State |
-|---|---|
-| Core signal math (pure, unit-tested) | ✅ |
-| Consent gate + calibration + studio UI | ✅ skeleton |
-| SmartSpectra SDK wiring (main + renderer) | ✅ skeleton (needs key to verify live) |
-| Loop recording + artifact export | 🚧 in progress |
-| Demo video | 🚧 owner records on laptop webcam |
+- **With a SmartSpectra API key**: put it in `.env` (see `.env.example`; loaded by the app at
+  startup, git-ignored), press Start Camera, run the 15-second calibration.
+- **Without a key**: the app offers Simulator mode (clearly labeled SIMULATED) so every screen
+  can be tried without a camera — nothing leaves your machine either way.
 
 ## Privacy
 
 Camera consent is requested before anything starts; frames are processed on-device by the
-SmartSpectra SDK; nothing is stored, uploaded, or shared; SDK telemetry is disabled
-(`enableTelemetry: false`); the key lives in `.env` only. See the Consent and Data Handling
-section in the submission post. **Breathwave Studio is a musical instrument, not a medical
-device** — it makes no health claims of any kind.
+SmartSpectra SDK; nothing is stored, uploaded, or shared; aggregate SDK telemetry is switched
+off in this build (`enableTelemetry: false`); the API key lives in `.env` only. See the Consent
+and Data Handling section in the submission post.
+
+**Stature is not a medical device** — it makes no health claims, and weight is only ever
+self-reported or shown as a range.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
