@@ -5,6 +5,7 @@
 // --- core (pure, shared with tests) ---
 const signals = require('../src/core/signals.js');
 const { Timeline, exportArtifact } = require('../src/core/engine.js');
+const { encodeWav, renderTimelineToSamples } = require('../src/core/wav.js');
 
 // --- simulator (same metric shape as decodeMetrics output) ---
 const { SimSource } = require('./sim.js');
@@ -414,6 +415,11 @@ els.btnExport.addEventListener('click', () => {
   downloadBlob('breathwave-take.json',
     new Blob([JSON.stringify(art, null, 2)], { type: 'application/json' }));
   downloadBlob('breathwave-take.svg', new Blob([art.svg], { type: 'image/svg+xml' }));
+  // Listenable take: render the same note timeline to audio (deterministic
+  // additive synthesis of note pitches/velocities — no mic, no recorder).
+  const samples = renderTimelineToSamples(S.timeline, 22050);
+  const wav = encodeWav(samples, 22050);
+  downloadBlob('breathwave-take.wav', new Blob([wav], { type: 'audio/wav' }));
 });
 
 els.btnResetTake.addEventListener('click', () => {
