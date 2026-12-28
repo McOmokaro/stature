@@ -19,7 +19,7 @@ Built for the DEV Presage SmartSpectra challenge (December 2026).
 | Core signal math (pure, unit-tested offline) | ✅ 22/22 |
 | Guided capture screen (front/side, A4 reference, pose landmarks, manual corners) | ✅ |
 | BodyCard result screen (measurements + vitals, share/export) | ✅ |
-| Demo video + submission post | 🚧 target Dec 26 |
+| Demo video + submission post | ✅ demo video: [`assets/demo.mp4`](assets/demo.mp4) · submission post links here |
 
 The app flow: consent → vitals calibration → guided two-shot capture → BodyCard (share/export).
 The Breathwave Studio chassis it grew from stays reachable from the card ("Play your session").
