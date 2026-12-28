@@ -10,6 +10,12 @@ Presage SmartSpectra SDK. One primary action: share the card.
 
 Built for the DEV Presage SmartSpectra challenge (December 2026).
 
+## ▶ Demo
+
+**[Watch the full walkthrough (mp4, 1 min)](assets/demo.mp4)** — or the loop inline:
+
+![stature — consent, capture, BodyCard](assets/gif-demo.gif)
+
 ## Status (Dec 23)
 
 | Component | State |
